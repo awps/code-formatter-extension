@@ -1,0 +1,9 @@
+{
+  "name": "inventory",
+  "version": "2.4.1",
+  "items": [
+    { "id": 1, "title": "first", "tags": ["a", "b"] },
+    { "id": 2, "title": "second", "price": 12.50 }
+  ],
+  "active": true
+}

@@ -1,0 +1,24 @@
+# Example Docs
+
+> Example is a hosted service for storing and querying time series. This file lists the documentation pages that are most useful to language models.
+
+Important notes:
+
+- The REST API is versioned; use v2 for new projects
+- Authentication uses bearer tokens
+
+## Getting started
+
+- [Quickstart](https://example.com/docs/quickstart.md): create an account and send your first data point
+- [Concepts](https://example.com/docs/concepts.md): series, tags and retention
+- [Pricing](https://example.com/pricing.md): plans and limits
+
+## API reference
+
+- [Write API](https://example.com/docs/api/write.md): sending data points in batches
+- [Query API](https://example.com/docs/api/query.md): the query language and its functions
+- [Errors](https://example.com/docs/api/errors.md): error codes and what they mean
+
+## Optional
+
+- [Changelog](https://example.com/changelog.md)

@@ -1,7 +1,7 @@
 import logo from '../logo';
 import { EditorView } from "@codemirror/view";
 import { Extension } from "@codemirror/state";
-import { detectLanguage } from './utils/languageDetection';
+import { resolveLanguage } from './utils/resolveLanguage';
 import { beautifyCode } from './utils/beautify';
 import { isBase64, decodeBase64, parseLanguageWithBase64 } from './utils/base64';
 import { getLanguageExtension, getLanguageLabel } from './utils/languagePlugin';
@@ -9,7 +9,9 @@ import { getCodeElement, extractCode, isValidCodeLength, createRendererElement, 
 import { createEditorView, destroyEditor } from './components/editor';
 import { insertToolbar, ToolbarConfig } from './components/toolbar';
 import { statusBarExtension, linkExtension, CodeToolsI18n } from './components/codeTools';
-import { SPONSOR_MARK, CRUSTAT_URL } from './components/sponsor';
+import { SPONSOR_MARK, CRUSTAT_URL, SponsorLink } from './components/sponsor';
+import { createCsvTable, CsvTable } from './components/csvTable';
+import { csvTableRows } from './utils/csv';
 import { createClickHandler, ClickHandlerContext } from './handlers/clickHandler';
 import { updateThemeSelection, updateViewCheckbox, updateAppearanceSelection } from './components/dropdown';
 import { currentTone, watchDeviceTone } from '../shared/utils/appearance';
@@ -42,6 +44,7 @@ const i18n = {
     darkTheme: msg('darkTheme', 'Dark theme'),
     viewFormatted: msg('viewFormatted', 'Formatted'),
     viewOriginal: msg('viewOriginal', 'Original'),
+    viewTable: msg('viewTable', 'Table'),
     settings: msg('settings', 'Settings'),
 };
 
@@ -66,6 +69,7 @@ type FormatterWindow = Window & {
 let currentView: 'original' | 'formatted' = 'original';
 let currentSettings: Settings = defaultSettings;
 let editorView: EditorView | null = null;
+let csvTable: CsvTable | null = null;
 let originalCode = '';
 let beautifiedCode = '';
 
@@ -84,9 +88,10 @@ async function initFormatter(): Promise<void> {
     const result = processLanguage(win.__codeFormatterLanguage || 'auto-detect', originalCode, preElement);
     if (!result) return;
 
-    const { language, code, pluginMode } = result;
+    const { language, code, format, pluginMode } = result;
     originalCode = code;
-    beautifiedCode = beautifyCode(originalCode, language);
+    // Guessed languages are only highlighted: the text stays exactly as served
+    beautifiedCode = format ? beautifyCode(originalCode, language) : originalCode;
 
     const renderer = createRendererElement(preElement);
     if (!renderer) return;
@@ -94,19 +99,16 @@ async function initFormatter(): Promise<void> {
     currentSettings = await loadSettings();
 
     const languageLabel = getLanguageLabel(language);
+    const sponsor: SponsorLink = {
+        label: msg('sponsored', 'Sponsored'),
+        name: 'Crustat',
+        text: 'See who visits your website. Try it free.',
+        url: CRUSTAT_URL,
+        mark: SPONSOR_MARK,
+    };
     const extras: Extension[] = [
         linkExtension(toolsI18n),
-        statusBarExtension(toolsI18n, {
-            jsonPath: language === 'json',
-            languageLabel,
-            sponsor: {
-                label: msg('sponsored', 'Sponsored'),
-                name: 'Crustat',
-                text: 'See who visits your website. Try it free.',
-                url: CRUSTAT_URL,
-                mark: SPONSOR_MARK,
-            },
-        }),
+        statusBarExtension(toolsI18n, { jsonPath: language === 'json', languageLabel, sponsor }),
     ];
 
     const buildEditor = () => {
@@ -120,18 +122,38 @@ async function initFormatter(): Promise<void> {
         });
     };
 
+    // CSV / TSV whose rows line up: a table instead of the editor. Built once;
+    // theme and setting changes only restyle it (colors follow body[data-cf-tone]).
+    const tableRows = language === 'csv'
+        ? csvTableRows(originalCode, { url: location.href, contentType: document.contentType })
+        : null;
+    const buildTable = () => {
+        if (csvTable) {
+            csvTable.applySettings(currentSettings);
+            return;
+        }
+        csvTable = createCsvTable({
+            container: renderer,
+            rows: tableRows ?? [],
+            settings: currentSettings,
+            languageLabel,
+            i18n: { rows: msg('csvRows', 'rows'), columns: msg('csvColumns', 'columns') },
+            sponsor,
+        });
+    };
+    const render = tableRows ? buildTable : buildEditor;
+
     hidePreElement(preElement);
     document.body.classList.add('code-formatter-is-loaded');
     applyTone();
-    buildEditor();
+    render();
     currentView = 'formatted';
 
-    setupUI(preElement, renderer, buildEditor, languageLabel);
+    setupUI(preElement, renderer, render, languageLabel, tableRows ? i18n.viewTable : i18n.viewFormatted);
 }
 
-function processLanguage(langHint: string, code: string, preElement: HTMLPreElement): { language: string; code: string; pluginMode: () => Extension } | null {
+function processLanguage(langHint: string, code: string, preElement: HTMLPreElement): { language: string; code: string; format: boolean; pluginMode: () => Extension } | null {
     const { language: parsedLang, isBase64: hasBase64Flag } = parseLanguageWithBase64(langHint);
-    let language = parsedLang;
     let processedCode = code;
 
     // Handle base64 decoding
@@ -143,20 +165,13 @@ function processLanguage(langHint: string, code: string, preElement: HTMLPreElem
         }
     }
 
-    // Unknown hint (no hint, or an extension we can't highlight like .txt): look at the content
-    if (!language || language === 'auto-detect' || !getLanguageExtension(language)) {
-        language = detectLanguage(processedCode);
-    }
+    const resolved = resolveLanguage(parsedLang, processedCode);
+    if (!resolved) return null;
 
-    // A .js file that is actually JSON
-    if (language === 'js' && detectLanguage(processedCode) === 'json') {
-        language = 'json';
-    }
-
-    const pluginMode = getLanguageExtension(language);
+    const pluginMode = getLanguageExtension(resolved.language);
     if (!pluginMode) return null;
 
-    return { language, code: processedCode, pluginMode };
+    return { language: resolved.language, code: processedCode, format: resolved.format, pluginMode };
 }
 
 /** Light or dark toolbars, matching the code theme in use. */
@@ -164,10 +179,14 @@ function applyTone(): void {
     document.body.dataset.cfTone = currentTone(currentSettings);
 }
 
-function setupUI(preElement: HTMLPreElement, renderer: HTMLElement, buildEditor: () => void, languageLabel: string): void {
+/**
+ * @param render rebuilds the editor (or restyles the CSV table) after a setting changes
+ * @param formattedLabel name of the main view in the switch ("Formatted", "Table")
+ */
+function setupUI(preElement: HTMLPreElement, renderer: HTMLElement, render: () => void, languageLabel: string, formattedLabel: string): void {
     let version = '';
     try { version = chrome.runtime.getManifest().version; } catch { /* context gone */ }
-    const toolbarConfig: ToolbarConfig = { logo, i18n, settings: currentSettings, languageLabel, version };
+    const toolbarConfig: ToolbarConfig = { logo, i18n: { ...i18n, viewFormatted: formattedLabel }, settings: currentSettings, languageLabel, version };
     insertToolbar(toolbarConfig);
 
     preElement.style.overflow = 'auto';
@@ -182,8 +201,8 @@ function setupUI(preElement: HTMLPreElement, renderer: HTMLElement, buildEditor:
         },
         getElements: () => ({ preElement, renderer }),
         getEditorView: () => editorView,
-        rebuildEditor: buildEditor,
-        applyAppearance: () => { applyTone(); buildEditor(); },
+        rebuildEditor: render,
+        applyAppearance: () => { applyTone(); render(); },
         i18n: { copied: toolsI18n.copied, copy: i18n.copy }
     };
 
@@ -205,14 +224,14 @@ function setupUI(preElement: HTMLPreElement, renderer: HTMLElement, buildEditor:
         updateViewCheckbox('view-dropdown-menu', 'wordWrap', currentSettings.wordWrap);
 
         applyTone();
-        buildEditor();
+        render();
     });
 
     // Auto: follow the device switching between light and dark (e.g. at sunset)
     watchDeviceTone(() => {
         if (currentSettings.appearance !== 'auto') return;
         applyTone();
-        buildEditor();
+        render();
     });
 }
 

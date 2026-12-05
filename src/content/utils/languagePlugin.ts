@@ -1,4 +1,5 @@
 import { Extension } from "@codemirror/state";
+import { StreamLanguage, StreamParser } from "@codemirror/language";
 import { javascript } from "@codemirror/lang-javascript";
 import { css } from "@codemirror/lang-css";
 import { json } from "@codemirror/lang-json";
@@ -15,89 +16,134 @@ import { rust } from "@codemirror/lang-rust";
 import { java } from "@codemirror/lang-java";
 import { cpp } from "@codemirror/lang-cpp";
 import { csharp } from "@replit/codemirror-lang-csharp";
+// Legacy modes: one import path per mode so only these get bundled
+import { shell } from "@codemirror/legacy-modes/mode/shell";
+import { dockerFile } from "@codemirror/legacy-modes/mode/dockerfile";
+import { nginx } from "@codemirror/legacy-modes/mode/nginx";
+import { properties } from "@codemirror/legacy-modes/mode/properties";
+import { toml } from "@codemirror/legacy-modes/mode/toml";
+import { diff } from "@codemirror/legacy-modes/mode/diff";
+import { ruby } from "@codemirror/legacy-modes/mode/ruby";
+import { swift } from "@codemirror/legacy-modes/mode/swift";
+import { kotlin, scala, dart } from "@codemirror/legacy-modes/mode/clike";
+import { groovy } from "@codemirror/legacy-modes/mode/groovy";
+import { lua } from "@codemirror/legacy-modes/mode/lua";
+import { perl } from "@codemirror/legacy-modes/mode/perl";
+import { powerShell } from "@codemirror/legacy-modes/mode/powershell";
+import { r } from "@codemirror/legacy-modes/mode/r";
+import { protobuf } from "@codemirror/legacy-modes/mode/protobuf";
+import { cmake } from "@codemirror/legacy-modes/mode/cmake";
+import { asciiArmor } from "@codemirror/legacy-modes/mode/asciiarmor";
+import { adblock } from "./adblockLanguage";
+import { hosts } from "./hostsLanguage";
+import { robots } from "./robotsLanguage";
+import { makefile } from "./makefileLanguage";
+import { gitignore } from "./gitignoreLanguage";
+import { requirements } from "./requirementsLanguage";
+import { plainText } from "./plainTextLanguage";
+import { LANGUAGES, canonicalLanguage as canonicalId, languageLabel } from "../../shared/languages";
 
 /**
- * Maps a language string to a CodeMirror language extension function.
- * Returns null if the language is not supported.
+ * A legacy CodeMirror 5 mode as a CodeMirror 6 extension (built once, on first use).
+ * The modes are typed against @codemirror/streamparser, whose StringStream is a
+ * separate (but identical) declaration from @codemirror/language's: hence the cast.
+ *
+ * `errorStyle` replaces the mode's "error" token where that marks harmless text
+ * (diff: whitespace-only context lines; asciiarmor: the text around the blocks).
  */
-const aliases: Record<string, string> = {
-    javascript: 'js', mjs: 'js', cjs: 'js', typescript: 'ts',
-    markdown: 'md', python: 'py', rust: 'rs', csharp: 'cs', scss: 'sass',
-};
-
-export function getLanguageExtension(lang: string): (() => Extension) | null {
-    lang = aliases[lang] ?? lang;
-    if (lang === 'json') {
-        return json;
+function legacy(mode: object, errorStyle?: string | null): () => Extension {
+    let parser = mode as StreamParser<unknown>;
+    if (errorStyle !== undefined) {
+        const token = parser.token;
+        parser = {
+            ...parser,
+            token: (stream, state) => {
+                const style = token.call(parser, stream, state);
+                if (!style || !/(^|\s)error(\s|$)/.test(style)) return style;
+                const rest = style.replace(/(^|\s)error(?=\s|$)/g, '').trim();
+                return rest || errorStyle;
+            },
+        };
     }
-    if (lang === 'css') {
-        return css;
-    }
-    if (/^(js|ts|jsx|tsx)$/.test(lang)) {
-        return javascript;
-    }
-    if (lang === 'php') {
-        return php;
-    }
-    if (lang === 'md') {
-        return markdown;
-    }
-    if (lang === 'xml') {
-        return xml;
-    }
-    if (/^ya?ml$/.test(lang)) {
-        return yaml;
-    }
-    if (lang === 'less') {
-        return less;
-    }
-    if (lang === 'sass') {
-        return sass;
-    }
-    if (lang === 'py') {
-        return python;
-    }
-    if (lang === 'sql') {
-        return sql;
-    }
-    if (lang === 'go') {
-        return go;
-    }
-    if (/^(cpp|cxx|cc)$/.test(lang)) {
-        return cpp;
-    }
-    if (lang === 'rs') {
-        return rust;
-    }
-    if (lang === 'java') {
-        return java;
-    }
-    if (lang === 'cs') {
-        return csharp;
-    }
-
-    return null;
+    let language: StreamLanguage<unknown> | null = null;
+    return () => (language ??= StreamLanguage.define(parser));
 }
 
 /**
- * List of supported language identifiers.
+ * Highlighter for every language id in src/shared/languages.ts (a test checks
+ * that both lists match).
  */
-export const supportedLanguages = [
-    'json', 'css', 'js', 'ts', 'jsx', 'tsx', 'php', 'md', 'xml',
-    'yaml', 'yml', 'less', 'sass', 'py', 'sql', 'go', 'cpp', 'cxx', 'cc',
-    'rs', 'java', 'cs'
-];
-const labels: Record<string, string> = {
-    json: 'JSON', css: 'CSS', js: 'JavaScript', jsx: 'JSX', ts: 'TypeScript', tsx: 'TSX',
-    php: 'PHP', md: 'Markdown', xml: 'XML', yaml: 'YAML', yml: 'YAML', less: 'LESS',
-    sass: 'SASS', py: 'Python', sql: 'SQL', go: 'Go', cpp: 'C++', cxx: 'C++', cc: 'C++',
-    rs: 'Rust', java: 'Java', cs: 'C#',
+export const HIGHLIGHTERS: Record<string, () => Extension> = {
+    json: json,
+    js: javascript,
+    css: css,
+    less: less,
+    scss: sass,
+    sass: () => sass({ indented: true }),
+    ts: () => javascript({ typescript: true }),
+    php: php,
+    md: markdown,
+    xml: xml,
+    yaml: yaml,
+    py: python,
+    sql: sql,
+    go: go,
+    cpp: cpp,
+    rs: rust,
+    java: java,
+    cs: csharp,
+    shell: legacy(shell),
+    dockerfile: legacy(dockerFile),
+    nginx: legacy(nginx),
+    ini: legacy(properties),
+    toml: legacy(toml),
+    diff: legacy(diff, null),
+    ruby: legacy(ruby),
+    swift: legacy(swift),
+    kotlin: legacy(kotlin),
+    scala: legacy(scala),
+    dart: legacy(dart),
+    groovy: legacy(groovy),
+    lua: legacy(lua),
+    perl: legacy(perl),
+    powershell: legacy(powerShell),
+    r: legacy(r),
+    protobuf: legacy(protobuf),
+    cmake: legacy(cmake),
+    pem: legacy(asciiArmor, 'comment'),
+    // Normally a table; this is the fallback when the rows don't line up
+    csv: plainText,
+    adblock: adblock,
+    hosts: hosts,
+    robots: robots,
+    makefile: makefile,
+    gitignore: gitignore,
+    requirements: requirements,
+    text: plainText,
 };
+
+/** The id a language is known by ("c" -> "cpp", "javascript" -> "js"). */
+export function canonicalLanguage(lang: string): string {
+    return canonicalId(lang);
+}
+
+/**
+ * Maps a language id or alias to a CodeMirror language extension function.
+ * Returns null if the language is not supported.
+ */
+export function getLanguageExtension(lang: string): (() => Extension) | null {
+    const id = canonicalId(lang);
+    return Object.prototype.hasOwnProperty.call(HIGHLIGHTERS, id) ? HIGHLIGHTERS[id] : null;
+}
+
+/**
+ * Every language id and alias that getLanguageExtension accepts.
+ */
+export const supportedLanguages: string[] = LANGUAGES.flatMap(language => [language.id, ...(language.aliases ?? [])]);
 
 /**
  * Human-readable name for a language id ("js" -> "JavaScript").
  */
 export function getLanguageLabel(lang: string): string {
-    const id = aliases[lang] ?? lang;
-    return labels[id] ?? id.toUpperCase();
+    return languageLabel(lang);
 }

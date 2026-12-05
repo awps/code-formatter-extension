@@ -215,6 +215,15 @@
   "viewOriginal": {
     "message": "元のコード"
   },
+  "viewTable": {
+    "message": "表"
+  },
+  "csvRows": {
+    "message": "行"
+  },
+  "csvColumns": {
+    "message": "列"
+  },
   "lines": {
     "message": "行"
   },

@@ -215,6 +215,15 @@
   "viewOriginal": {
     "message": "Original"
   },
+  "viewTable": {
+    "message": "Tabel"
+  },
+  "csvRows": {
+    "message": "rânduri"
+  },
+  "csvColumns": {
+    "message": "coloane"
+  },
   "lines": {
     "message": "linii"
   },

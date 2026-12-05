@@ -98,9 +98,16 @@ describe('languagePlugin', () => {
             expect(ext!()).toBe('csharp-ext');
         });
 
+        test('should return the adblock extension for adblock', () => {
+            const ext = getLanguageExtension('adblock');
+            expect(ext).not.toBeNull();
+            expect(ext!()).not.toBeNull();
+        });
+
         test('should return null for unsupported languages', () => {
             expect(getLanguageExtension('unknown')).toBeNull();
-            expect(getLanguageExtension('ruby')).toBeNull();
+            expect(getLanguageExtension('cobol')).toBeNull();
+            expect(getLanguageExtension('html')).toBeNull();
             expect(getLanguageExtension('')).toBeNull();
         });
     });
@@ -116,6 +123,7 @@ describe('languagePlugin', () => {
             expect(supportedLanguages).toContain('rs');
             expect(supportedLanguages).toContain('java');
             expect(supportedLanguages).toContain('cs');
+            expect(supportedLanguages).toContain('adblock');
         });
 
         test('should have correct number of languages', () => {
@@ -132,5 +140,6 @@ describe('getLanguageLabel', () => {
         expect(getLanguageLabel('python')).toBe('Python');
         expect(getLanguageLabel('cs')).toBe('C#');
         expect(getLanguageLabel('toml')).toBe('TOML');
+        expect(getLanguageLabel('adblock')).toBe('Adblock filter');
     });
 });

@@ -1,10 +1,5 @@
-import { detectLanguageWithMimeTypeKnowledge, detectLanguageFromMimeType, mightBeJsonFromUrl } from './utils/mimeTypeDetection';
-
-const CODE_FILE_EXTENSIONS = new Set([
-    'json', 'css', 'js', 'mjs', 'cjs', 'ts', 'jsx', 'tsx', 'php', 'md', 'xml',
-    'yaml', 'yml', 'less', 'sass', 'scss', 'py', 'sql', 'go', 'cpp', 'cxx', 'cc',
-    'rs', 'java', 'cs',
-]);
+import { languageFromUrl } from './utils/languageFromUrl';
+import { languageFromExtension, languageFromFilename } from '../shared/languages';
 
 interface PageProbe {
     contentType: string;
@@ -33,42 +28,15 @@ function probePage(): PageProbe | null {
     return { contentType };
 }
 
-function languageFromUrl(rawUrl: string, contentType: string): string {
-    if (rawUrl.startsWith('data:')) {
-        // data:[<mediatype>][;base64],<data>
-        const match = rawUrl.match(/^data:([^;,]+)(;base64)?,/);
-        if (!match) return 'auto-detect';
-        const fromMime = detectLanguageFromMimeType(match[1]);
-        const language = fromMime && fromMime !== 'html' ? fromMime : 'auto-detect';
-        return language + (match[2] ? ':base64' : '');
-    }
-
-    const url = new URL(rawUrl);
-    const pathname = url.pathname;
-    const lastSegment = pathname.split('/').pop() || '';
-
-    if (lastSegment.includes('.')) {
-        const fromExtension = detectLanguageWithMimeTypeKnowledge(lastSegment.split('.').pop() || '');
-        if (fromExtension && fromExtension !== 'auto-detect') return fromExtension;
-    }
-
-    // No useful extension: trust what the server says it sent
-    const fromMime = detectLanguageFromMimeType(contentType.split(';')[0].trim());
-    if (fromMime && fromMime !== 'html' && fromMime !== 'text') return fromMime;
-
-    if (mightBeJsonFromUrl(rawUrl)) return 'json';
-
-    return 'auto-detect';
-}
-
 async function showFileAccessHint(tabId: number, url: string): Promise<void> {
     if (!url.startsWith('file:')) return;
     const allowed = await chrome.extension.isAllowedFileSchemeAccess();
     if (allowed) return;
 
-    // Only nag on files that look like code
-    const ext = (new URL(url).pathname.split('.').pop() || '').toLowerCase();
-    if (!CODE_FILE_EXTENSIONS.has(ext)) return;
+    // Only nag on files the language table knows (by name or extension)
+    const name = new URL(url).pathname.split('/').pop() || '';
+    const ext = name.includes('.') ? name.split('.').pop() || '' : '';
+    if (!languageFromFilename(name) && !languageFromExtension(ext)) return;
 
     chrome.action.setBadgeText({ tabId, text: '!' });
     chrome.action.setBadgeBackgroundColor({ tabId, color: '#F59E0B' });

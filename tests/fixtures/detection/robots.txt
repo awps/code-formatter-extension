@@ -1,0 +1,18 @@
+# robots.txt for example.com
+User-agent: *
+Disallow: /search
+Allow: /search/about
+Disallow: /private/
+Disallow: /cart?
+Disallow: /*?sessionid=
+Allow: /public/
+
+User-agent: Googlebot
+Disallow: /drafts/
+Crawl-delay: 10
+
+User-agent: GPTBot
+Disallow: /
+
+Sitemap: https://example.com/sitemap.xml
+Sitemap: https://example.com/news-sitemap.xml

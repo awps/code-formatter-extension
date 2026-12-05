@@ -723,6 +723,133 @@
     display: none;
 }
 
+/* CSV / TSV table (components/csvTable.ts). Same palette as the toolbars:
+   bar-colored header and row numbers, page-colored body, light grid lines. */
+.code-formatter-is-loaded {
+    .cf-csv {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        background: var(--cf-page);
+        color: var(--cf-text);
+    }
+
+    .cf-csv__scroll {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        outline: none;
+        overscroll-behavior: contain;
+    }
+
+    .cf-csv__table {
+        /* separate (not collapse) so borders stay with sticky cells */
+        border-collapse: separate;
+        border-spacing: 0;
+        /* Size to the content and scroll sideways: never squeeze columns into the window */
+        width: max-content;
+        min-width: 100%;
+        font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+        font-size: 12.5px;
+        line-height: 1.5;
+
+        th,
+        td {
+            padding: 4px 12px;
+            border-right: 1px solid rgba(var(--cf-ink), 0.07);
+            border-bottom: 1px solid rgba(var(--cf-ink), 0.07);
+            text-align: left;
+            vertical-align: top;
+            white-space: pre-wrap;
+            /* break-word (not anywhere): a column is never narrower than its longest word */
+            overflow-wrap: break-word;
+            max-width: 360px;
+            min-width: 48px;
+        }
+
+        td {
+            user-select: text;
+        }
+
+        /* Header: sticks to the top, UI font like the toolbars */
+        thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            padding-top: 7px;
+            padding-bottom: 7px;
+            background: var(--cf-bar);
+            border-bottom-color: var(--cf-line-2);
+            color: var(--cf-text);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            user-select: text;
+        }
+
+        tbody tr:nth-child(even) td {
+            background: rgba(var(--cf-ink), 0.025);
+        }
+
+        tbody tr:hover td {
+            background: rgba(var(--cf-accent-rgb), 0.08);
+        }
+
+        .cf-csv__cell--num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Row numbers: stick to the left, muted like the editor gutter */
+        .cf-csv__num {
+            position: sticky;
+            left: 0;
+            z-index: 1;
+            min-width: 0;
+            padding: 4px 10px;
+            background: var(--cf-bar);
+            border-right-color: var(--cf-line);
+            color: var(--cf-muted);
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 11.5px;
+            font-weight: 400;
+            text-align: right;
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        thead .cf-csv__num {
+            z-index: 3;
+            padding-top: 7px;
+            padding-bottom: 7px;
+            color: var(--cf-faint);
+        }
+
+        tbody tr:hover .cf-csv__num {
+            color: var(--cf-accent);
+        }
+    }
+
+    .cf-csv--no-numbers .cf-csv__num {
+        display: none;
+    }
+
+    /* Word Wrap off: one line per row, scroll sideways */
+    .cf-csv--nowrap .cf-csv__table :is(th, td) {
+        white-space: nowrap;
+        max-width: none;
+    }
+
+    .cf-csv__sentinel {
+        height: 1px;
+    }
+
+    .cf-csv__status {
+        flex: none;
+    }
+}
+
 /* CodeMirror Search Panel Styles */
 .code-formatter-is-loaded {
     .cm-panels-bottom {

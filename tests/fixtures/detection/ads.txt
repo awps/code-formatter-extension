@@ -1,0 +1,11 @@
+OWNERDOMAIN=example.com
+# Authorized digital sellers for example.com
+adnetwork-one.example, 1234, DIRECT
+adnetwork-one.example, 5678, RESELLER, f08c47fec0942fa0
+exchange-two.example, pub-0000000000000001, DIRECT
+exchange-two.example, pub-0000000000000002, RESELLER
+video-ads.example, 98765, DIRECT
+video-ads.example, 98766, DIRECT, 1a2b3c4d5e6f
+supply-three.example, 42, RESELLER
+supply-three.example, 43, RESELLER
+contact=ads@example.com

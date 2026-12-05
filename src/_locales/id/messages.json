@@ -215,6 +215,15 @@
   "viewOriginal": {
     "message": "Asli"
   },
+  "viewTable": {
+    "message": "Tabel"
+  },
+  "csvRows": {
+    "message": "baris"
+  },
+  "csvColumns": {
+    "message": "kolom"
+  },
   "lines": {
     "message": "baris"
   },

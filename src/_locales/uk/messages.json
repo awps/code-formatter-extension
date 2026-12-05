@@ -215,6 +215,15 @@
   "viewOriginal": {
     "message": "Оригінал"
   },
+  "viewTable": {
+    "message": "Таблиця"
+  },
+  "csvRows": {
+    "message": "рядків"
+  },
+  "csvColumns": {
+    "message": "стовпців"
+  },
   "lines": {
     "message": "рядків"
   },
