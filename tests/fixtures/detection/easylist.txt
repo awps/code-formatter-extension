@@ -1,0 +1,120 @@
+[Adblock Plus 2.0]
+! Version: 202612051123
+! Title: EasyList
+! Last modified: 05 Dec 2026 11:23 UTC
+! Expires: 4 days (update frequency)
+! Commit: 5680e664151bfc89a39d23f5f8677ca7c52694a0
+! *** easylist:template_header.txt ***
+! 
+! Please report any unblocked adverts or problems
+! in the forums (https://forums.lanik.us/)
+! or via e-mail (easylist@protonmail.com).
+! 
+! Homepage: https://easylist.to/
+! Licence: https://easylist.to/pages/licence.html
+! GitHub issues: https://github.com/easylist/easylist/issues
+! GitHub pull requests: https://github.com/easylist/easylist/pulls
+! 
+! -----------------------General advert blocking filters-----------------------!
+! *** easylist:easylist/easylist_general_block.txt ***
+&rb=&uuid=$third-party
+&subaffid=%$subdocument,third-party
+-ad-manager/$~stylesheet
+-ad-sidebar.$image
+-ad.jpg.pagespeed.$image
+-ads-manager/$domain=~wordpress.org
+-ads/assets/$script,domain=~web-ads.org
+-assets/ads.$~script
+-banner-ads-$~script
+-contrib-ads.$~stylesheet
+-sponsor-ad.$image
+-web-advert-$image
+.adriver.$~object,domain=~adriver.co
+.ads.controller.js$script
+.ar/ads/$~xmlhttprequest
+.ashx?AdID=
+.aspx?adid=
+.az/adv/$~xmlhttprequest
+.biz/?ce=$third-party
+.biz/?re=$third-party
+.biz/?te=$third-party
+.br/ads/$~xmlhttprequest
+.ca/ads/$~xmlhttprequest
+.cc/process.js?id=$third-party
+.cfm?ad=
+.cgi?ad=
+.click/cuid/?$third-party
+.click/rf/$third-party
+.club/js/popunder.js$script
+.cn/sc/*?n=$script,third-party
+.com/*=bT1zdXY1JnI9
+.com/*markerclusterer_compiled.js$script,third-party
+.com/1784b8bs/
+.com/4/js/$third-party
+.com/ad/$~image,third-party,domain=~espn.com|~mediaplex.com|~warpwire.com|~wsj.com
+.com/adv/$domain=~adv.asahi.com|~advantabankcorp.com|~alltransistors.com|~archiproducts.com|~bazaraki.com|~tritondigital.com
+.com/api/posts?token=$third-party
+.com/b.js|
+.com/bn.js$third-party
+.com/exload.js
+.com/in.js$third-party
+.com/on.js$third-party
+.com/sc/*?n=$script,third-party
+.com/script/a.js$third-party
+.com/script/asset.js$third-party
+.com/script/cdn.js$third-party
+.com/script/compatibility.js$third-party
+.com/script/document.js$third-party
+.com/script/file.js$third-party
+.com/script/foundation.js$third-party
+.com/script/frustration.js$third-party
+.com/script/image.js$third-party
+.com/script/mui.js$third-party
+.com/script/script.js$third-party
+.com/script/utils.js$third-party
+.com/script/xbox.js$third-party
+.com/smartpop/$third-party
+.com/submit.min.js?abvar=
+.com/watch.*.js?key=
+.cz/adv/$image,domain=~caoh.cz
+.cz/affil/$image
+.cz/bannery/$image
+.fuse-cloud.com/$~xmlhttprequest
+.html?clicktag=
+.in/js/footer_ad.js
+.jp/ads/$third-party,domain=~hs-exp.jp
+.js?i=*&referrer_url=
+.js?rh=*&bh=
+.lol/js/pub.min.js$third-party
+.lol/sw.js$third-party
+.net/ad2/$~xmlhttprequest
+.org/ad/$domain=~ylilauta.org
+.org/ads/$~xmlhttprequest
+.org/script/compatibility.js$third-party
+.php?ad=
+.php?adsid=
+.php?adv=
+.php?clicktag=
+.php?zone_id=$~xmlhttprequest
+.php?zoneid=$script
+.pk/ads/$~xmlhttprequest
+.pw/ads/$~xmlhttprequest
+.ru/ads/$~xmlhttprequest,domain=~limehd.tv|~litehd.tv|~pervyi-tv.online|~russia-tv.online|~shadowcore.ru|~tvzvezda.ru
+.shop/gd/$third-party
+.shop/tsk/$third-party
+.today/process.js?id=
+.top/cuid/?$third-party
+.top/gd/*?md=$third-party
+/88/tag.min.js
+/?abt_opts=1&
+/?fp=*&poru=$subdocument
+/?view=ad
+/_fd?subid1=$xmlhttprequest
+/a-ads.$third-party
+/a/?ad=
+/a/display.php?$script
+/aclib.js$script
+/ad--unit.htm|
+/ad-choices-$image
+/ad-choices.png$image
+/ad-scripts--$script

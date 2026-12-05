@@ -71,5 +71,11 @@ describe('beautifyCode', () => {
             const result = beautifyCode(code, 'unknown');
             expect(result).toBe(code);
         });
+
+        test('should never reformat adblock filter lists', () => {
+            const code = '[Adblock Plus 2.0]\n! Title: Test\n\nexample.com#$#body { overflow: auto !important; }\n'
+                + "example.com#%#(function(){var a=1;})();\n||ads.example.com^$third-party\n";
+            expect(beautifyCode(code, 'adblock')).toBe(code);
+        });
     });
 });

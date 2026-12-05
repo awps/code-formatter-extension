@@ -215,6 +215,15 @@
   "viewOriginal": {
     "message": "原始"
   },
+  "viewTable": {
+    "message": "表格"
+  },
+  "csvRows": {
+    "message": "行"
+  },
+  "csvColumns": {
+    "message": "列"
+  },
   "lines": {
     "message": "行"
   },

@@ -215,6 +215,15 @@
   "viewOriginal": {
     "message": "Orijinal"
   },
+  "viewTable": {
+    "message": "Tablo"
+  },
+  "csvRows": {
+    "message": "satır"
+  },
+  "csvColumns": {
+    "message": "sütun"
+  },
   "lines": {
     "message": "satır"
   },

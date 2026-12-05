@@ -16,22 +16,27 @@ You know how frustrating it is to read code that's not formatted correctly or is
 
 Works directly in your browser when viewing source code. Beyond basic highlighting, it automatically detects and enhances the following code types:
 
+Formatted and highlighted (minified code is re-indented):
+
 - JSON (json)
-- CSS (css)
-- JavaScript/TypeScript family (js, ts, jsx, tsx)
-- PHP (php)
-- Markdown (md)
-- XML (xml)
-- YAML (yaml, yml)
-- LESS (less)
-- SASS (sass)
-- Python (py)
-- SQL (sql)
-- Go (go)
-- C++ (cpp, cxx, cc)
-- Rust (rs)
-- Java (java)
-- C# (cs)
+- CSS (css), LESS (less), SCSS (scss)
+- JavaScript (js, mjs, cjs, jsx)
+
+Shown as a table:
+
+- CSV / TSV (csv, tsv, tab, or a `text/csv` / `text/tab-separated-values` response): sticky header row, row numbers, numbers right-aligned, comma / semicolon / tab / pipe detected automatically. "Original" shows the raw text. Files over 10 MB, or whose rows don't line up, are shown as plain text
+
+Highlighted only (the text is shown exactly as served):
+
+- TypeScript (ts, tsx), Sass (sass), PHP, Markdown, XML, YAML, Python, SQL, Go, Rust, Java, C / C++, C#
+- Shell (sh, bash, zsh, ksh, or a `#!/bin/bash`-style first line), PowerShell, Perl, Ruby (incl. Gemfile, Rakefile, Podfile), Lua, R
+- Swift, Kotlin (kt, kts), Scala, Dart, Groovy / Gradle, Protobuf
+- Dockerfile / Containerfile, nginx.conf, CMake (CMakeLists.txt), Makefile
+- INI / properties / `.env` / `.editorconfig` / `.npmrc`, TOML (incl. Cargo.lock, Pipfile)
+- Diff / patch, PEM certificates and keys
+- hosts files, robots.txt, `.gitignore` / `.dockerignore` / `.npmignore`, pip `requirements.txt`
+- Adblock filter lists (AdGuard, Adblock Plus, uBlock Origin `.txt` lists)
+- Any other text file (licenses, notes, logs, ...): light "Plain text" colouring for comments, links, e-mail addresses, quoted strings, numbers and `Key:` labels
 
 A treasure for developers and not only.
 

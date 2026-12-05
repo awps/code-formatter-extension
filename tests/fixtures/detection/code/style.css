@@ -1,0 +1,32 @@
+:root {
+    --brand: #3b82f6;
+    --text: #1f2937;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    color: var(--text);
+}
+
+.header,
+.footer {
+    display: flex;
+    align-items: center;
+    padding: 1rem 2rem;
+}
+
+.button:hover {
+    background: var(--brand);
+    color: #fff;
+}
+
+@media (max-width: 600px) {
+    .header {
+        flex-direction: column;
+    }
+}

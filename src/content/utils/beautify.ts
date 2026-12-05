@@ -6,7 +6,8 @@ const cssBeautify = beautifyJS.css;
 
 /**
  * Beautifies code based on the detected language.
- * Only JS, CSS, and JSON are beautified; other languages return unchanged.
+ * Only JS, CSS (+ LESS, SCSS) and JSON are beautified, matching the `format`
+ * flag in src/shared/languages.ts; other languages return unchanged.
  */
 export function beautifyCode(code: string, language: string): string {
     if (language === 'json') {
@@ -16,7 +17,7 @@ export function beautifyCode(code: string, language: string): string {
         return formatJson(code) ?? jsBeautify(code);
     }
 
-    if (language === 'css') {
+    if (language === 'css' || language === 'less' || language === 'scss') {
         return cssBeautify(code);
     }
 

@@ -106,3 +106,52 @@ describe('alternativeDetectLanguage', () => {
         expect(alternativeDetectLanguage(code)).toBe('js');
     });
 }); 
+// Issue #17: ad blocker filter lists get their own "adblock" language
+describe('adblock filter lists', () => {
+    test('AdGuard list with scriptlets is detected as adblock, not JS', () => {
+        const code = [
+            '! Checksum: REbzeE+Ds4uJm7Mr1444CQ',
+            '! Diff-Path: ../patches/21_optimized/21_optimized-s-1796436734-3600.patch',
+            '! Title: AdGuard Other Annoyances filter (Optimized)',
+            '! Version: 2.0.51.0',
+            '! Expires: 10 days (update frequency)',
+            'instagram.com##._aagw:empty',
+            "tg24.sky.it#%#//scriptlet('prevent-addEventListener', 'scroll', 'handlePageScroll')",
+            'example.com#%#!function(){window.foo=function(){};}();',
+            'example.org#%#document.cookie = "a=b"; var x = 1;',
+        ].join('\n');
+        expect(alternativeDetectLanguage(code)).toBe('adblock');
+    });
+
+    test('AdGuard list is detected as adblock, not SQL', () => {
+        const code = [
+            '! Checksum: qOLsx9bLul+5X1anNkc8xA',
+            '! Title: AdGuard Experimental filter (Optimized)',
+            '! Description: Filter designed to test certain hazardous filtering rules.',
+            '! TimeUpdated: 2026-10-12T16:06:29+00:00',
+            '! Expires: 10 days (update frequency)',
+            'developer.android.com,adssettings.google.com##sc-survey-survey-manager',
+            '||chromewebstore.google.com/*/ChromeWebStoreConsumerFeUi/web-reports?',
+        ].join('\n');
+        expect(alternativeDetectLanguage(code)).toBe('adblock');
+    });
+
+    test('list starting with an [Adblock Plus 2.0] header', () => {
+        const code = '﻿[Adblock Plus 2.0]\n! Title: EasyList\n! Last modified: 05 Dec 2026\n||ads.example.com^\n##.ad-banner { }\n';
+        expect(alternativeDetectLanguage(code)).toBe('adblock');
+    });
+
+    test('list with only a title after plain comments', () => {
+        const code = '!\n! My own rules\n! Title: Custom list\n||tracker.example^$third-party\nexample.com##div:has(> .var)\n';
+        expect(alternativeDetectLanguage(code)).toBe('adblock');
+    });
+
+    test('real code that mentions "! Title:" deep inside is still detected', () => {
+        const code = 'function render() {\n' + '  step();\n'.repeat(60) + '  // ! Title: not a header\n  return 1;\n}\n';
+        expect(alternativeDetectLanguage(code)).toBe('js');
+    });
+
+    test('JSON array is still JSON', () => {
+        expect(alternativeDetectLanguage('["Adblock Plus 2.0"]')).toBe('json');
+    });
+});

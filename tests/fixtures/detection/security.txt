@@ -1,0 +1,7 @@
+Contact: mailto:security@example.com
+Contact: https://example.com/security/report
+Encryption: https://example.com/pgp-key.txt
+Acknowledgments: https://example.com/security/thanks
+Policy: https://example.com/security/policy
+Preferred-Languages: en, de
+Expires: 2030-01-01T00:00:00z

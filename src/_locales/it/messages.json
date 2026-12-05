@@ -215,6 +215,15 @@
   "viewOriginal": {
     "message": "Originale"
   },
+  "viewTable": {
+    "message": "Tabella"
+  },
+  "csvRows": {
+    "message": "righe"
+  },
+  "csvColumns": {
+    "message": "colonne"
+  },
   "lines": {
     "message": "righe"
   },
